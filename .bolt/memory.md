@@ -2,29 +2,37 @@
 
 ## Product intent & audience
 
-- Prank/joke web app: an existing single-file HTML site ("DESEN AKADEMİ HACK İNDİR" site) with a button that triggers a desktop prank.
-- Prank features (button-triggered only): 4 real 400x300 browser popups (window.open) that bounce off desktop screen edges (screen.availWidth/availHeight) via setInterval + moveTo/moveBy; a daily-changing joke message (10 embedded jokes, picked by device date); a playful warning if popups are blocked instructing "Her zaman izin ver"; a "Şakayı Durdur" button + ESC key that closes all popups via window.close().
-- Audience: Turkish-speaking users; prank best experienced on desktop (mobile browsers mostly don't support multiple popups).
+- Prank web app: single-file HTML site ("DESEN AKADEMİ HACK İNDİR") with a big "Hackle" button that now opens a flow: name text field + "Kaç not almak istiyorsun?" choice limited to 50 / 100 / 150 / 3131, then a "Devam" button.
+- Flow: form → hacker-themed green/black terminal progress bar with fake status messages ("Sisteme sızılıyor...", "Notlar güncelleniyor..."), racing 1→99% and stalling at 99% → auto-triggers 4 real 400x300 browser popups (window.open) bouncing off desktop edges (screen.availWidth/availHeight via setInterval + moveTo/moveBy).
+- Popup content is personalized with the user-entered name/grade ("[İsim] için [Not] notu yüklenemedi, yakalandın!") plus a daily joke (10 embedded jokes picked by device date).
+- If popups blocked: humorous warning under the 99% screen telling user to use "Her zaman izin ver".
+- "Şakayı Durdur" button + ESC key close all popups (window.close()) and stop/reset audio instantly.
+- Background music: external Google Drive MP3 (stored by file ID reference only; ID kept in `.bolt/prompt`), streamed via direct download format on google.com URL, loops, starts on "Devam" click / at 99% popup trigger.
+- Audience: Turkish-speaking users; prank is desktop-first (mobile browsers mostly can't open multiple popups), but mobile layout is adapted.
 
 ## Brand personality & voice
 
-- Humorous, playful, teasing Turkish tone; retro/arcade-flavored copy for the popup-blocker warning and stop button ("ŞAKAYI DURDUR").
+- Humorous, playful, teasing Turkish tone with retro/arcade-flavored copy ("ŞAKAYI DURDUR", fake hacker status messages).
 
 ## Visual design & UX direction
 
-- Existing site design and main button must remain untouched — prank features are strictly additive and triggered only by the button click.
+- Site's overall existing design stays intact; the main button now opens the form instead of triggering the prank directly.
+- Terminal/progress screen: green-on-black hacker aesthetic, fits mobile without overflow.
 - Stop button: fixed bottom-left, red, bold arcade-style label.
-- Popup-blocker alert styled as a retro dialog box.
-- Constraint: don't restructure the legacy single-file HTML layout; extend its script only.
+- Popup-blocker warning styled as retro dialog, positioned within the 99% screen (old unused alert layer removed).
+- A photo asset was replaced per user request; service cache updated to the new image.
+- Avoid in-page fake popup windows — only real browser popups are used.
 
 ## Decisions, constraints & rationale
 
-- Existing design and button are explicitly off-limits; all new logic lives behind the button click handler.
-- Real browser windows used (not iframes) per user requirement; window sizes fixed at 400x300.
-- Project source was extracted from a zip and moved to the repo root; build verified successful.
+- Existing design/layout is off-limits; prank logic is additive, behind button/form flow.
+- Real browser windows (not iframes), fixed 400x300; personalization text injected securely into window content.
+- Google Drive audio: source built from the file ID (ID itself kept in `.bolt/prompt`, not in memory), looped; stop on button/ESC resets it to start.
+- Project source was extracted from a zip to repo root; build and JS syntax checks verified successful after the flow update.
 
 ## Open questions & assumptions
 
-- Assumed the site's core is a single HTML file with inline script.
-- Popup-blocker behavior varies by browser; the "allow" instructions may not appear identically everywhere.
-- No answer yet on whether joke pool (10 messages) should expand or bounce behavior needs tuning on different screen sizes.
+- Assumed the site is a single HTML file with inline script.
+- Popup-blocker behavior varies by browser; warning copy may not match every browser's actual dialog.
+- Unresolved: whether the 10-joke pool should expand; whether bounce speed needs tuning for different screen sizes.
+- Direct Google Drive streaming may be rate-limited or fail in some browsers/embedded contexts (no fallback confirmed).

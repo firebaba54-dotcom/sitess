@@ -1,5 +1,5 @@
-const ONBELLEK = "tahta-v2";
-const DOSYALAR = ["./", "index.html", "foto.jpeg", "manifest.webmanifest", "ikon/ikon-192.png", "ikon/ikon-512.png",
+const ONBELLEK = "tahta-v3";
+const DOSYALAR = ["./", "index.html", "WhatsApp_Image_2026-12-17_at_20.40.16.jpeg", "manifest.webmanifest", "ikon/ikon-192.png", "ikon/ikon-512.png",
   "ses1.webm", "ses2.webm", "ses3.webm", "ses4.webm", "ses5.webm", "ses6.webm", "ses7.webm", "ses8.webm"];
 
 self.addEventListener("install", e => {
