@@ -66,6 +66,29 @@
   .menu-alt { font-family: system-ui, sans-serif; font-size: .9rem; color: #8fbfa0; line-height: 1.7; }
   .menu-alt b { color: #39ff8a; }
 
+  .hack-sinyal {
+    position: fixed; top: 12px; left: 16px; z-index: 52; max-width: 70vw;
+    color: rgba(57,255,138,.55); font: 700 .68rem "Courier New", monospace;
+    letter-spacing: .12em; pointer-events: none; text-shadow: 0 0 8px rgba(57,255,138,.7);
+    animation: sinyalTitreme 1.8s steps(2) infinite;
+  }
+  .hack-kod {
+    position: fixed; right: 16px; bottom: 14px; z-index: 52; max-width: 42vw;
+    color: rgba(57,255,138,.28); font: .62rem/1.5 "Courier New", monospace;
+    text-align: right; white-space: pre-line; pointer-events: none;
+  }
+  @keyframes sinyalTitreme { 0%, 80%, 100% { opacity: .35; } 82% { opacity: .95; } 84% { opacity: .15; } }
+  body.hack-glitch::after {
+    content: ""; position: fixed; inset: 0; z-index: 61; pointer-events: none; opacity: .48;
+    background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(57,255,138,.13) 3px 4px);
+    mix-blend-mode: screen; animation: glitchKay 110ms steps(2) infinite;
+  }
+  @keyframes glitchKay {
+    0% { clip-path: inset(5% 0 80% 0); transform: translateX(-5px); }
+    50% { clip-path: inset(45% 0 35% 0); transform: translateX(7px); }
+    100% { clip-path: inset(75% 0 8% 0); transform: translateX(-3px); }
+  }
+
   .hack-form {
     display: grid; gap: 1rem; width: min(100%, 430px); padding: 1rem;
     border: 1px solid rgba(57,255,138,.5); border-radius: 14px;
@@ -335,6 +358,9 @@
   <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
 </head>
 <body>
+  <div class="hack-sinyal" id="hack-sinyal">SALWIN.EXE // BAĞLANTI KURULDU</div>
+  <div class="hack-kod" id="hack-kod" aria-hidden="true"></div>
+
   <svg width="0" height="0" style="position:absolute">
     <filter id="kirmizi"><feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
     <filter id="mavi"><feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
@@ -419,20 +445,65 @@
     const terminalSatir = document.getElementById("terminal-satir");
     const ilerlemeUyari = document.getElementById("ilerleme-uyari");
     const durdurButton = document.getElementById("saka-durdur");
+    const hackSinyal = document.getElementById("hack-sinyal");
+    const hackKod = document.getElementById("hack-kod");
     let acildi = false;
     let ilerlemeTimer = null;
     let progress = 1;
     let kullaniciBilgisi = { isim: "Misafir", not: "50" };
+    let glitchTimer = null;
+    let yerelSesYedegi = false;
+
+    const SAHTE_HACK_SATIRLARI = [
+      "SALWIN.EXE // yetki devredildi",
+      "TAHTA_DRIVER // okuma yazma aktif",
+      "HACK_CORE // ana sekme izleniyor",
+      "NOTLAR_SYS // 3131 protokolü hazır"
+    ];
+    const SAHTE_KODLAR = [
+      "0x4F 0x50 0x45 0x4E\\nroot@tahta:~$ inject --fast",
+      "ACCESS: GRANTED\\n/salwin/bin/override --desktop",
+      "driver.status = ONLINE;\\nwindow.layer = FRONT;"
+    ];
+
+    function hackArayuzunuBaslat() {
+      const metinleriDegistir = () => {
+        hackSinyal.textContent = SAHTE_HACK_SATIRLARI[Math.floor(Math.random() * SAHTE_HACK_SATIRLARI.length)];
+        hackKod.textContent = SAHTE_KODLAR[Math.floor(Math.random() * SAHTE_KODLAR.length)];
+        setTimeout(metinleriDegistir, 1800 + Math.random() * 2600);
+      };
+      const glitchiTetikle = () => {
+        document.body.classList.add("hack-glitch");
+        setTimeout(() => document.body.classList.remove("hack-glitch"), 120 + Math.random() * 220);
+        glitchTimer = setTimeout(glitchiTetikle, 2600 + Math.random() * 5200);
+      };
+      metinleriDegistir();
+      glitchiTetikle();
+    }
+
+    audio.addEventListener("error", () => {
+      if (yerelSesYedegi) return;
+      yerelSesYedegi = true;
+      audio.src = "ses1.webm";
+      audio.load();
+      if (acildi) audio.play().catch(() => {});
+    });
 
     function cal() {
       audio.loop = true;
+      audio.muted = false;
+      audio.volume = .78;
+      audio.load();
       audio.play().then(() => {
         caliyor = true;
         ipucu.classList.add("gizli");
       }).catch(() => {
+        ipucu.textContent = "SESİ BAŞLATMAK İÇİN EKRANA DOKUN";
         ipucu.classList.remove("gizli");
       });
     }
+
+    hackArayuzunuBaslat();
 
     document.getElementById("indir").addEventListener("click", () => {
       if (acildi) return;
@@ -454,9 +525,9 @@
       ilerlemeUyari.hidden = true;
       menu.classList.add("kapali");
       ilerlemeEkrani.hidden = false;
-      document.documentElement.requestFullscreen?.().catch(()=>{});
-      cal();
       hazirPopuplariAc();
+      cal();
+      document.documentElement.requestFullscreen?.().catch(()=>{});
       baslatIlerleme();
     });
 
@@ -479,6 +550,8 @@
       "Sisteme sızılıyor...",
       "Notlar güncelleniyor...",
       "Hedefin kahvesi soğutuluyor...",
+      "SALWIN.EXE yetkileri alıyor...",
+      "TAHTA_DRIVER ön sekmeye geçiriliyor...",
       "Şaka motoru hazırlanıyor..."
     ];
 
@@ -588,6 +661,7 @@
       "Bugünün şakası: Fare yuvasından kaçtı, her şey klavyeden dönüyor.",
       "Bugünün şakası: Bilgisayarı susturmak istedim, o beni susturdu."
     ];
+    const PENCERE_BASLIKLARI = ["SALWIN.EXE", "TAHTA_DRIVER.EXE", "HACK_CORE.EXE", "NOTLAR_SYS.EXE"];
     function gununSakasi() {
       const tarih = new Date();
       const indeks = (tarih.getFullYear() + tarih.getMonth() * 31 + tarih.getDate()) % GUNLUK_SAKALAR.length;
@@ -624,14 +698,15 @@
       const isim = htmlGuvenli(kullaniciBilgisi.isim);
       const not = htmlGuvenli(kullaniciBilgisi.not);
       const saka = htmlGuvenli(gununSakasi());
+      const pencereBasligi = PENCERE_BASLIKLARI[sira];
       pencere.document.open();
       pencere.document.write(
-        '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Şaka ' + (sira + 1) + '</title>' +
+        '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>' + pencereBasligi + '</title>' +
         '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:' +
         (sira % 2 === 0 ? "#ffefd4" : "#e2f7ff") + ';font-family:Tahoma,Segoe UI,sans-serif;text-align:center;padding:18px;box-sizing:border-box;overflow:hidden}' +
         'main{width:100%}.baslik{margin:-18px -18px 18px;padding:.45em;background:#0b7a39;color:#fff;font-weight:700;font-size:.78rem}' +
         'h1{margin:0;font-size:1.1rem;line-height:1.45;color:#1a1a2e}p{margin:.9rem 0 0;font-size:.82rem;line-height:1.4;color:#304a39}</style></head><body><main>' +
-        '<div class="baslik">ŞAKA PENCERESİ ' + (sira + 1) + '/4</div>' +
+        '<div class="baslik">' + pencereBasligi + ' // ŞAKA PENCERESİ ' + (sira + 1) + '/4</div>' +
         '<h1>' + isim + ' için ' + not + ' notu yüklenemedi, yakalandın!</h1><p>' + saka + '</p>' +
         '</main></body></html>'
       );
@@ -651,8 +726,9 @@
       const maksY = ekranUst + Math.max(0, ekranYukseklik - yukseklik);
       let x = ekranSol + Math.min(80 + sira * 70, Math.max(0, ekranGenislik - boyut));
       let y = ekranUst + Math.min(80 + sira * 45, Math.max(0, ekranYukseklik - yukseklik));
-      let dx = sira % 2 === 0 ? 8 : -8;
-      let dy = sira < 2 ? 6 : -6;
+      let dx = sira % 2 === 0 ? 15 : -15;
+      let dy = sira < 2 ? 12 : -12;
+      let odakSayaci = 0;
       const timer = setInterval(() => {
         try {
           if (pencere.closed) { clearInterval(timer); return; }
@@ -660,8 +736,9 @@
           if (x <= ekranSol || x >= maksX) { dx = -dx; x = Math.max(ekranSol, Math.min(x, maksX)); }
           if (y <= ekranUst || y >= maksY) { dy = -dy; y = Math.max(ekranUst, Math.min(y, maksY)); }
           pencere.moveTo(x, y);
+          if (++odakSayaci % 3 === 0) pencere.focus();
         } catch (_) { clearInterval(timer); }
-      }, 30);
+      }, 16);
       sakaTimerlari.push(timer);
       sakaPencereleri.push(pencere);
     }
@@ -669,7 +746,10 @@
     function sakaPencereleriniBaslat() {
       for (let sira = 0; sira < 4; sira++) sakaPenceresiniBaslat(hazirPencereler[sira], sira);
       if (popupEngellendi) {
+        for (const timer of sakaTimerlari) clearInterval(timer);
         for (const pencere of hazirPencereler) { try { if (pencere && !pencere.closed) pencere.close(); } catch (_) {} }
+        sakaTimerlari = [];
+        sakaPencereleri = [];
         ilerlemeUyari.hidden = false;
         return;
       }
@@ -687,6 +767,7 @@
       sakaPencereleri = [];
       hazirPencereler = [];
       sakaAcik = false;
+      document.body.classList.remove("hack-glitch");
       audio.pause();
       audio.currentTime = 0;
       caliyor = false;
@@ -707,7 +788,6 @@
       }
     });
 
-    // Kodu gizle: sağ tık, uzun basma, seçme, sürükleme ve kaynak kısayolları kapalı
     // Kodu gizle: sağ tık, uzun basma, seçme, sürükleme ve kaynak kısayolları kapalı
     ["contextmenu", "selectstart", "dragstart", "copy"].forEach(o => document.addEventListener(o, e => e.preventDefault()));
     document.addEventListener("keydown", e => {
