@@ -431,9 +431,11 @@
   <div class="flas" id="flas"></div>
 
   <audio id="oynatici" loop preload="auto" src="https://drive.google.com/uc?export=download&amp;id=1cT9-cHKhiUlHqJIt7AZMxdUZzSPwtTsJ"></audio>
+  <audio id="efekt-oynatici" preload="auto"></audio>
   <script>
     let caliyor = false;
     const audio = document.getElementById("oynatici");
+    const efektAudio = document.getElementById("efekt-oynatici");
     const ipucu = document.getElementById("ipucu");
     const menu = document.getElementById("menu");
     const virus = document.getElementById("virus");
@@ -452,7 +454,10 @@
     let progress = 1;
     let kullaniciBilgisi = { isim: "Misafir", not: "50" };
     let glitchTimer = null;
+    let efektTimer = null;
+    let efektIndex = 0;
     let yerelSesYedegi = false;
+    const efektler = ["ses1.webm", "ses2.webm", "ses3.webm", "ses4.webm", "ses5.webm", "ses6.webm", "ses7.webm"];
 
     const SAHTE_HACK_SATIRLARI = [
       "SALWIN.EXE // yetki devredildi",
@@ -503,6 +508,28 @@
       });
     }
 
+    function efektleriBaslat() {
+      if (efektTimer) clearTimeout(efektTimer);
+      const siradakiEfektiCal = () => {
+        if (!acildi) return;
+        efektAudio.src = efektler[efektIndex];
+        efektAudio.volume = .62;
+        efektAudio.currentTime = 0;
+        efektAudio.play().catch(() => {});
+        efektIndex = (efektIndex + 1) % efektler.length;
+        efektTimer = setTimeout(siradakiEfektiCal, 2800 + Math.random() * 2400);
+      };
+      siradakiEfektiCal();
+    }
+
+    function efektleriDurdur() {
+      if (efektTimer) clearTimeout(efektTimer);
+      efektTimer = null;
+      efektAudio.pause();
+      efektAudio.currentTime = 0;
+      efektIndex = 0;
+    }
+
     hackArayuzunuBaslat();
 
     document.getElementById("indir").addEventListener("click", () => {
@@ -527,6 +554,7 @@
       ilerlemeEkrani.hidden = false;
       hazirPopuplariAc();
       cal();
+      efektleriBaslat();
       document.documentElement.requestFullscreen?.().catch(()=>{});
       baslatIlerleme();
     });
@@ -592,6 +620,7 @@
     function korkuBaslat() {
       // akan kan damlaları
       const kan = document.getElementById("kan");
+      kan.replaceChildren();
       const adet = Math.max(10, Math.round(innerWidth / 38));
       for (let n = 0; n < adet; n++) {
         const d = document.createElement("div");
@@ -636,7 +665,11 @@
 
       // bir anlık beliren yazılar
       const fisilti = document.getElementById("fisilti");
-      const sozler = ["ARKANA BAKMA", "SENİ GÖRÜYORUM", "KAÇAMAZSIN", "BURADAYIM", "TAHTA SENİ İZLİYOR", "ÇOK GEÇ"];
+      const sozler = [
+        "SALWIN.EXE ÇALIŞIYOR", "DRIVER KAYIP", "SYSTEM32 DEĞİŞTİRİLDİ", "ANA SEKME ELE GEÇİRİLDİ",
+        "KAMERAN KAPALI MI?", "NOTLARIN SİLİNİYOR", "KAÇAMAZSIN", "ROOT ERİŞİMİ ALINDI",
+        "TAHTA SENİ İZLİYOR", "VİRÜS DEĞİL, DAHA KÖTÜ", "DOSYA ADI: YAKALANDIN", "ÇOK GEÇ"
+      ];
       (function fisilda() {
         fisilti.textContent = sozler[Math.random() * sozler.length | 0];
         fisilti.style.left = (25 + Math.random() * 50) + "%";
@@ -644,7 +677,7 @@
         fisilti.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 20 - 10}deg)`;
         fisilti.classList.add("gor");
         setTimeout(() => fisilti.classList.remove("gor"), 110 + Math.random() * 120);
-        setTimeout(fisilda, 2500 + Math.random() * 4000);
+        setTimeout(fisilda, 700 + Math.random() * 1700);
       })();
     }
 
@@ -682,7 +715,7 @@
       hazirPencereler = [];
       popupEngellendi = false;
       for (let sira = 0; sira < 4; sira++) {
-        const pencere = window.open("", "saka" + sira + Date.now(), "popup=yes,width=400,height=300,left=100,top=100");
+        const pencere = window.open("", "saka" + sira + Date.now(), "popup=yes,width=400,height=300,left=100,top=100,toolbar=no,menubar=no,location=no,status=no,resizable=no,scrollbars=no");
         if (!pencere) {
           popupEngellendi = true;
           hazirPencereler.push(null);
@@ -729,6 +762,11 @@
       let dx = sira % 2 === 0 ? 15 : -15;
       let dy = sira < 2 ? 12 : -12;
       let odakSayaci = 0;
+      try {
+        pencere.resizeTo(boyut, yukseklik);
+        pencere.moveTo(x, y);
+        pencere.focus();
+      } catch (_) {}
       const timer = setInterval(() => {
         try {
           if (pencere.closed) { clearInterval(timer); return; }
@@ -768,6 +806,7 @@
       hazirPencereler = [];
       sakaAcik = false;
       document.body.classList.remove("hack-glitch");
+      efektleriDurdur();
       audio.pause();
       audio.currentTime = 0;
       caliyor = false;
@@ -791,7 +830,7 @@
     // Kodu gizle: sağ tık, uzun basma, seçme, sürükleme ve kaynak kısayolları kapalı
     ["contextmenu", "selectstart", "dragstart", "copy"].forEach(o => document.addEventListener(o, e => e.preventDefault()));
     document.addEventListener("keydown", e => {
-      const k = e.key.toLowerCase();
+      const k = String(e.key || "").toLowerCase();
       if (k === "f12" || (e.ctrlKey && (k === "u" || k === "s")) || (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(k))) e.preventDefault();
     });
 
