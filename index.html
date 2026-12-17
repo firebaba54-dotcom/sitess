@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/ikon-192.png">
+<title>AKILLI TAHTA KATİLİ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    height: 100vh;
+    background: #000;
+    font-family: "Anton", Impact, "Arial Black", sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  img { -webkit-user-drag: none; pointer-events: none; }
+
+  /* ================= MENÜ ================= */
+  .menu {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3.2vh; padding: 6vw;
+    background:
+      radial-gradient(ellipse at 50% 35%, rgba(0,255,120,.16), transparent 60%),
+      linear-gradient(rgba(0,255,120,.06) 1px, transparent 1px) 0 0 / 100% 26px,
+      #050806;
+    color: #d8ffe6; text-align: center;
+    font-family: "Anton", Impact, "Arial Black", sans-serif;
+  }
+  .menu.kapali { display: none; }
+  .menu-ust { font-size: .95rem; letter-spacing: .4em; color: #39ff8a; opacity: .85; }
+  .menu-baslik {
+    margin: 0; font-size: clamp(2.6rem, 13vw, 5rem); line-height: .95; letter-spacing: .02em;
+    color: #fff; text-shadow: 0 0 18px rgba(57,255,138,.6), 3px 3px 0 #000;
+  }
+  .menu-baslik span {
+    display: inline-block; margin-top: .25em; padding: .05em .35em;
+    background: #39ff8a; color: #031a0b; text-shadow: none; transform: rotate(-3deg);
+    font-size: .6em; letter-spacing: .12em;
+  }
+  .indir {
+    -webkit-appearance: none; appearance: none; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: .6em;
+    padding: 1.05em 1.5em; border-radius: 14px;
+    font: inherit; font-size: clamp(1.15rem, 5.6vw, 1.7rem); letter-spacing: .06em;
+    color: #031a0b; background: linear-gradient(180deg, #6bffaa, #19d466);
+    box-shadow: 0 6px 0 #0b7a39, 0 0 34px rgba(57,255,138,.55);
+    animation: nabizBtn 1.4s ease-in-out infinite;
+  }
+  .indir svg { width: 1.3em; height: 1.3em; flex: none; }
+  .indir:active { transform: translateY(5px); box-shadow: 0 1px 0 #0b7a39, 0 0 34px rgba(57,255,138,.55); }
+  @keyframes nabizBtn { 50% { box-shadow: 0 6px 0 #0b7a39, 0 0 60px rgba(57,255,138,.95); } }
+  .menu-alt { font-family: system-ui, sans-serif; font-size: .9rem; color: #8fbfa0; line-height: 1.7; }
+  .menu-alt b { color: #39ff8a; }
+
+  /* geçiş flaşı */
+  .flas { position: fixed; inset: 0; z-index: 60; background: #fff; pointer-events: none; opacity: 0; }
+  .flas.ac { animation: flasAnim .6s steps(6) forwards; }
+  @keyframes flasAnim { 0% { opacity: 1; background: #fff; } 30% { background: #f00; } 60% { opacity: .9; background: #000; } 100% { opacity: 0; background: #000; } }
+
+  /* ================= VİRÜS EKRANI (korku) ================= */
+  .virus { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+  .virus[hidden] { display: none; }
+
+  /* kalp atışı gibi atan koyu kan kırmızısı fon */
+  .fon {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 45%, #6e0000 0%, #2a0000 38%, #090000 68%, #000 85%);
+    animation: kalp 1.15s ease-in-out infinite;
+    z-index: -5;
+  }
+  @keyframes kalp {
+    0%, 100% { transform: scale(1); filter: brightness(.8); }
+    12% { transform: scale(1.06); filter: brightness(1.25); }
+    24% { transform: scale(1.01); filter: brightness(.9); }
+    36% { transform: scale(1.04); filter: brightness(1.1); }
+  }
+  /* sürünen sis */
+  .sis {
+    position: fixed; inset: -30%;
+    background:
+      radial-gradient(circle at 25% 35%, rgba(90,0,0,.55), transparent 30%),
+      radial-gradient(circle at 75% 65%, rgba(40,0,0,.7), transparent 35%),
+      radial-gradient(circle at 60% 20%, rgba(120,10,10,.35), transparent 25%);
+    filter: blur(30px);
+    animation: sisKay 14s ease-in-out infinite alternate;
+    z-index: -4;
+  }
+  @keyframes sisKay { to { transform: translate(8%, -6%) rotate(25deg) scale(1.15); } }
+  /* TV paraziti */
+  #parazit {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    opacity: .13; mix-blend-mode: screen; pointer-events: none;
+    z-index: 9;
+  }
+  /* tepeden akan kan */
+  .kan { position: fixed; top: 0; left: 0; right: 0; height: 0; z-index: 8; pointer-events: none; }
+  .kan::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5vh;
+    background: linear-gradient(#3d0000, #8a0000);
+    -webkit-mask: radial-gradient(14px 10px at 50% 100%, transparent 98%, #000) 0 0 / 28px 100%;
+            mask: radial-gradient(14px 10px at 50% 100%, transparent 98%, #000) 0 0 / 28px 100%;
+  }
+  .damla {
+    position: absolute; top: 0; height: 0;
+    background: linear-gradient(90deg, #4a0000, #a00000 45%, #5a0000);
+    border-radius: 0 0 50% 50% / 0 0 14px 14px;
+    animation: akit var(--sure) cubic-bezier(.5,0,.9,.6) var(--gecik) forwards;
+    box-shadow: inset -2px 0 3px rgba(255,80,80,.25);
+  }
+  .damla::after {
+    content: ""; position: absolute; left: 50%; bottom: -.55em; transform: translateX(-50%);
+    width: 160%; aspect-ratio: 1 / 1.25; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: radial-gradient(circle at 35% 35%, #d01010, #6a0000 70%);
+  }
+  @keyframes akit { to { height: var(--boy); } }
+  /* koyu köşe gölgesi */
+  .golge {
+    position: fixed; inset: 0; pointer-events: none; z-index: 7;
+    background: radial-gradient(ellipse at center, transparent 28%, rgba(0,0,0,.75) 62%, #000 92%);
+  }
+  .tarama {
+    position: fixed; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.45) 0 2px, rgba(80,0,0,.08) 2px 4px);
+    z-index: 10;
+  }
+  .tarama::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 14vh;
+    background: linear-gradient(transparent, rgba(255,40,40,.12), transparent);
+    animation: tara 3.5s linear infinite;
+  }
+  @keyframes tara { from { top: -20vh; } to { top: 100vh; } }
+  /* ışık titremesi */
+  .karartma { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 12; }
+  /* bir anlık beliren yazılar */
+  .fisilti {
+    position: fixed; z-index: 13; pointer-events: none; opacity: 0;
+    color: #ff1a1a; font-size: clamp(1.6rem, 9vw, 3.4rem); letter-spacing: .05em;
+    text-shadow: 0 0 12px #f00, 3px 3px 0 #000; white-space: nowrap;
+    transform: translate(-50%, -50%);
+  }
+  .fisilti.gor { opacity: .95; }
+
+  /* siyah/beyaz ritmik yanıp sönme zemini */
+  .strobe {
+    position: fixed; inset: 0; z-index: 15; pointer-events: none; opacity: 0;
+  }
+  .strobe.acik { animation: strobe .34s steps(1) infinite; }
+  @keyframes strobe {
+    0%, 49% { opacity: 1; background: #fff; }
+    50%, 100% { opacity: 1; background: #000; }
+  }
+
+  /* Retro Windows penceresi: seker, X'e basınca cogalir */
+  .pencere {
+    position: fixed; left: 0; top: 0; z-index: 18;
+    width: min(320px, 74vw);
+    background: #d4d0c8;
+    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+    box-shadow: 5px 5px 0 rgba(0,0,0,.65);
+    font-family: Tahoma, "Segoe UI", system-ui, sans-serif;
+    will-change: transform;
+  }
+  .pencere-baslik {
+    display: flex; align-items: center; justify-content: space-between; gap: .5em;
+    padding: .28em .45em;
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff; font-weight: 700; font-size: .82rem; letter-spacing: .05em;
+  }
+  .pencere-x {
+    flex: none; width: 1.6em; height: 1.6em; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #d4d0c8; color: #000;
+    border: 2px solid; border-color: #fff #404040 #404040 #fff;
+    font: 700 .85rem/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .pencere-icerik {
+    padding: .45em .3em;
+    text-align: center;
+    white-space: nowrap; overflow: hidden;
+    font-family: "Anton", Impact, "Arial Black", sans-serif;
+    font-size: clamp(1.25rem, 5.5vw, 2.1rem);
+    letter-spacing: .03em;
+    animation: pencereYanSon .5s steps(1) infinite;
+  }
+  @keyframes pencereYanSon {
+    0%, 49%  { background: #fff; color: #ff2020; }
+    50%, 100% { background: #000; color: #00e5ff; }
+  }
+
+  /* --- Foto + yazı kutusu: glitchli sallanma --- */
+  .kutu {
+    position: relative;
+    width: 80vw; max-width: 400px;
+    animation: salla .35s steps(2) infinite, sars 2.2s infinite;
+  }
+  .kutu img {
+    display: block; width: 100%;
+    border: 4px solid #e8e8e8;
+    box-shadow: 0 0 0 4px #000, 0 0 50px 14px rgba(170,0,0,.85);
+  }
+  /* RGB kayan kopyalar */
+  .kutu img.kopya {
+    position: absolute; inset: 0; height: 100%;
+    border-color: transparent; box-shadow: none;
+    mix-blend-mode: screen; opacity: .85;
+  }
+  .kutu img.k1 { filter: url(#kirmizi); animation: dilim1 1.1s steps(1) infinite; }
+  .kutu img.k2 { filter: url(#mavi);    animation: dilim2 .9s steps(1) infinite; }
+
+  .yazi {
+    position: absolute; left: 50%; top: 3%;
+    transform: translate(-50%, 0) rotate(-4deg);
+    width: 120%;
+    margin: 0;
+    text-align: center;
+    color: #fff;
+    font-size: clamp(2.2rem, 11vw, 4.6rem);
+    line-height: .95;
+    letter-spacing: .02em;
+    -webkit-text-stroke: 2px #000;
+    text-shadow: 4px 4px 0 #000, 0 0 22px rgba(255,0,0,.8);
+    z-index: 5;
+    animation: yaziSalla .18s steps(2) infinite;
+  }
+  .yazi::before, .yazi::after {
+    content: attr(data-yazi);
+    position: absolute; inset: 0;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+  }
+  .yazi::before { color: #ff0040; left: -4px; mix-blend-mode: screen; animation: yaziDilim1 .8s steps(1) infinite; }
+  .yazi::after  { color: #00f0ff; left: 4px;  mix-blend-mode: screen; animation: yaziDilim2 .65s steps(1) infinite; }
+
+  @keyframes salla {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    25%  { transform: translate(-6px, 3px) rotate(-2deg); }
+    50%  { transform: translate(5px, -4px) rotate(2deg); }
+    75%  { transform: translate(-3px, -5px) rotate(-1deg); }
+    100% { transform: translate(4px, 4px) rotate(1deg); }
+  }
+  @keyframes sars {
+    0%, 86%, 100% { filter: none; }
+    87% { filter: invert(1) hue-rotate(90deg); }
+    89% { filter: contrast(3) saturate(4); }
+    92% { filter: invert(1); }
+  }
+  @keyframes dilim1 {
+    0%   { clip-path: inset(10% 0 70% 0); transform: translate(-12px, 0); }
+    20%  { clip-path: inset(55% 0 25% 0); transform: translate(14px, 0); }
+    40%  { clip-path: inset(80% 0 5% 0);  transform: translate(-8px, 0); }
+    60%  { clip-path: inset(30% 0 50% 0); transform: translate(10px, 0); }
+    80%  { clip-path: inset(0 0 90% 0);   transform: translate(-16px, 0); }
+  }
+  @keyframes dilim2 {
+    0%   { clip-path: inset(65% 0 15% 0); transform: translate(10px, 0); }
+    25%  { clip-path: inset(5% 0 80% 0);  transform: translate(-14px, 0); }
+    50%  { clip-path: inset(40% 0 40% 0); transform: translate(8px, 0); }
+    75%  { clip-path: inset(85% 0 0 0);   transform: translate(-10px, 0); }
+  }
+  @keyframes yaziSalla {
+    0%   { transform: translate(-50%, 0) rotate(-4deg) skewX(0deg); }
+    50%  { transform: translate(calc(-50% + 4px), -3px) rotate(-2deg) skewX(-6deg); }
+    100% { transform: translate(calc(-50% - 4px), 2px) rotate(-6deg) skewX(5deg); }
+  }
+  @keyframes yaziDilim1 {
+    0%   { clip-path: inset(0 0 60% 0);   transform: translateX(-6px); }
+    33%  { clip-path: inset(45% 0 20% 0); transform: translateX(8px); }
+    66%  { clip-path: inset(75% 0 0 0);   transform: translateX(-10px); }
+  }
+  @keyframes yaziDilim2 {
+    0%   { clip-path: inset(60% 0 10% 0); transform: translateX(7px); }
+    40%  { clip-path: inset(10% 0 70% 0); transform: translateX(-9px); }
+    70%  { clip-path: inset(35% 0 35% 0); transform: translateX(5px); }
+  }
+
+  .ipucu {
+    position: fixed; bottom: 4vh; left: 0; right: 0;
+    text-align: center; color: #fff; font-size: 1.1rem; letter-spacing: .1em;
+    text-shadow: 2px 2px 0 #000;
+    animation: yanson 1s steps(2) infinite;
+    z-index: 11;
+  }
+  .ipucu.gizli { display: none; }
+  @keyframes yanson { 50% { opacity: .2; } }
+
+  /* KAPAT düğmesi: köşede sönük, kolayca farkedilmez */
+  .kapat-btn {
+    position: fixed; top: 10px; right: 10px; z-index: 20;
+    padding: .45em .8em; border: 1px solid rgba(255,255,255,.35); border-radius: 10px;
+    background: rgba(0,0,0,.55); color: rgba(255,255,255,.75);
+    font: 700 .95rem system-ui, sans-serif; letter-spacing: .08em;
+    cursor: pointer; opacity: .55;
+  }
+  .kapat-btn:active { opacity: 1; }
+
+  /* --- Şaka modu: uyarı kutusu + Şakayı Durdur --- */
+  .saka-uyari {
+    position: fixed; inset: 0; z-index: 65;
+    display: flex; align-items: center; justify-content: center; padding: 5vw;
+    background: rgba(0,0,0,.82);
+  }
+  .saka-uyari.gizli { display: none; }
+  .saka-uyari-kutu {
+    max-width: 460px; width: 100%;
+    background: #d4d0c8;
+    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+    box-shadow: 8px 8px 0 rgba(0,0,0,.65);
+    font-family: Tahoma, "Segoe UI", system-ui, sans-serif;
+  }
+  .saka-uyari-baslik {
+    display: flex; align-items: center; gap: .5em;
+    padding: .3em .5em;
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff; font-weight: 700; font-size: .85rem; letter-spacing: .05em;
+  }
+  .saka-uyari-icerik { padding: 1em 1.1em; color: #111; font-size: .95rem; line-height: 1.6; }
+  .saka-uyari-icerik b { color: #b00000; }
+  .saka-uyari-tamam {
+    display: block; width: 100%; padding: .7em; border: 0; cursor: pointer;
+    font: 700 1rem system-ui, sans-serif; letter-spacing: .04em;
+    color: #fff; background: #0b7a39;
+  }
+  .saka-uyari-tamam:active { background: #096a31; }
+
+  .saka-durdur {
+    position: fixed; bottom: 14px; left: 14px; z-index: 70;
+    padding: .7em 1.1em; border: 2px solid #ff5555; border-radius: 12px;
+    background: rgba(20,0,0,.85); color: #ff8080;
+    font: 700 1rem "Anton", Impact, "Arial Black", sans-serif; letter-spacing: .08em;
+    cursor: pointer; box-shadow: 0 0 18px rgba(255,60,60,.45);
+  }
+  .saka-durdur.gizli { display: none; }
+  .saka-durdur:active { transform: translateY(2px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fon, .sis, .tarama::after, .kutu, .indir, .kutu img.kopya, .yazi, .yazi::before, .yazi::after { animation-duration: 6s; }
+  }
+</style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="kirmizi"><feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+    <filter id="mavi"><feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+  </svg>
+
+  <!-- Başlangıç menüsü -->
+  <section class="menu" id="menu">
+    <div class="menu-ust">★ YENİ SÜRÜM ★</div>
+    <h1 class="menu-baslik">DESEN AKADEMİ<br><span>HACK</span></h1>
+    <button class="indir" id="indir" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 20h16"/></svg>
+      DESEN AKADEMİ HACK İNDİR
+    </button>
+    <div class="menu-alt">Sürüm 6.6.6 &nbsp;•&nbsp; Ücretsiz<br><b>✔</b> %100 güvenli &nbsp; <b>✔</b> Virüs içermez</div>
+  </section>
+
+  <!-- Virüs ekranı -->
+  <main class="virus" id="virus" hidden>
+    <div class="fon"></div>
+    <div class="sis"></div>
+
+    <div class="kutu">
+      <img src="foto.jpeg" alt="">
+      <img src="foto.jpeg" alt="" class="kopya k1" aria-hidden="true">
+      <img src="foto.jpeg" alt="" class="kopya k2" aria-hidden="true">
+      <h1 class="yazi" data-yazi="AKILLI TAHTA KATİLİ">AKILLI TAHTA KATİLİ</h1>
+    </div>
+
+    <div class="golge"></div>
+    <div class="kan" id="kan"></div>
+    <canvas id="parazit"></canvas>
+    <div class="tarama"></div>
+    <div class="karartma" id="karartma"></div>
+    <div class="fisilti" id="fisilti"></div>
+    <div class="ipucu gizli" id="ipucu">DOKUN ▶</div>
+    <button class="kapat-btn" id="kapat" type="button">KAPAT ✕</button>
+  </main>
+
+  <!-- Pop-up engellendi uyarısı -->
+  <div class="saka-uyari gizli" id="saka-uyari">
+    <div class="saka-uyari-kutu">
+      <div class="saka-uyari-baslik">SHAKA_MANAGER.EXE — KRİTİK MESAJ</div>
+      <div class="saka-uyari-icerik">
+        <p><b>Off! Tarayıcın şakaları kırdı geçirdi!</b></p>
+        <p>Seken pencerelerimiz kapıda, ama pop-up engelleyicin onları içeri almıyor.
+        Onları mutlu etmek çok kolay:</p>
+        <p>1. Adres çubuğunun sağındaki minik <b>"Pop-up engellendi"</b> simgesine tıkla.<br>
+        2. <b>"Her zaman izin ver"</b> de.<br>
+        3. Bir daha o butona bas. Gerisini pencereler halleder. 😉</p>
+        <p style="margin-bottom:0">Bu kadar! Tarayıcına "her zaman izin ver" demek,
+        bugünün şakasına biletle sahip olmak gibi bir şey.</p>
+      </div>
+      <button class="saka-uyari-tamam" id="saka-uyari-tamam" type="button">TAMAM, HEMEN İZİN VERİYORUM</button>
+    </div>
+  </div>
+
+  <!-- Acil durum: şakayı durdur -->
+  <button class="saka-durdur gizli" id="saka-durdur" type="button">ŞAKAYI DURDUR ⏻</button>
+  <div class="flas" id="flas"></div>
+
+  <audio id="oynatici"></audio>
+  <script>
+    const sesler = ["ses1.webm", "ses2.webm", "ses3.webm", "ses4.webm", "ses5.webm", "ses6.webm", "ses7.webm", "ses8.webm"];
+    let i = 0;
+    let caliyor = false;
+    const audio = document.getElementById("oynatici");
+    const ipucu = document.getElementById("ipucu");
+
+    function cal() {
+      if (caliyor) return;
+      audio.loop = true;
+      audio.src = sesler[i];
+      audio.play().then(() => {
+        caliyor = true;
+        ipucu.classList.add("gizli");
+      }).catch(() => {
+        // Tarayıcı otomatik oynatmayı engelledi: ilk dokunuşta başlar
+        ipucu.classList.remove("gizli");
+      });
+    }
+    const menu = document.getElementById("menu");
+    const virus = document.getElementById("virus");
+    let acildi = false;
+
+    function baslat() {
+      document.documentElement.requestFullscreen?.().catch(()=>{});
+      cal();
+    }
+    audio.onended = () => { i = (i + 1) % sesler.length; audio.src = sesler[i]; audio.loop = true; audio.play().catch(()=>{}); };
+
+    // Menüdeki butona basınca virüs ekranı açılır
+    document.getElementById("indir").addEventListener("click", () => {
+      if (acildi) return;
+      acildi = true;
+      baslat();
+      const flas = document.getElementById("flas");
+      flas.classList.add("ac");
+      menu.classList.add("kapali");
+      virus.hidden = false;
+      korkuBaslat();
+    });
+    virus.addEventListener("click", baslat);
+
+    // KAPAT: her şeyi durdurur, tam ekrandan çıkar ve menüye döner
+    document.getElementById("kapat").addEventListener("click", (e) => {
+      e.stopPropagation();
+      audio.pause();
+      audio.currentTime = 0;
+      document.exitFullscreen?.().catch(()=>{});
+      location.reload();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && caliyor && audio.paused) audio.play().catch(()=>{});
+    });
+
+    // ---------- Korku efektleri ----------
+    function korkuBaslat() {
+      // akan kan damlaları
+      const kan = document.getElementById("kan");
+      const adet = Math.max(10, Math.round(innerWidth / 38));
+      for (let n = 0; n < adet; n++) {
+        const d = document.createElement("div");
+        d.className = "damla";
+        const w = 5 + Math.random() * 14;
+        d.style.left = (n / adet * 100 + Math.random() * (60 / adet)) + "%";
+        d.style.width = w + "px";
+        d.style.setProperty("--boy", (8 + Math.random() * (Math.random() < .3 ? 70 : 30)) + "vh");
+        d.style.setProperty("--sure", (6 + Math.random() * 16) + "s");
+        d.style.setProperty("--gecik", (Math.random() * 4) + "s");
+        kan.appendChild(d);
+      }
+
+      // TV paraziti
+      const tuval = document.getElementById("parazit");
+      const ctx = tuval.getContext("2d");
+      function boyutla() { tuval.width = Math.ceil(innerWidth / 3); tuval.height = Math.ceil(innerHeight / 3); }
+      boyutla(); addEventListener("resize", boyutla);
+      let son = 0;
+      (function ciz(t) {
+        if (t - son > 60) {
+          son = t;
+          const img = ctx.createImageData(tuval.width, tuval.height);
+          const v = new Uint32Array(img.data.buffer);
+          for (let k = 0; k < v.length; k++) { const g = Math.random() * 255 | 0; v[k] = 0xff000000 | (g << 16) | (g << 8) | g; }
+          ctx.putImageData(img, 0, 0);
+        }
+        requestAnimationFrame(ciz);
+      })(0);
+
+      // ışık titremesi
+      const karartma = document.getElementById("karartma");
+      (function titre() {
+        const kez = 1 + (Math.random() * 3 | 0);
+        let a = 0;
+        (function tik() {
+          karartma.style.opacity = (a % 2 === 0) ? (.75 + Math.random() * .25) : 0;
+          if (++a < kez * 2) setTimeout(tik, 40 + Math.random() * 90); else karartma.style.opacity = 0;
+        })();
+        setTimeout(titre, 1500 + Math.random() * 3500);
+      })();
+
+      // Retro seken pencereler: X'e basınca 2 yeni pencere cogar
+      const MAX_PENCERE = 40;
+      const pencereler = [];
+      function pencereEkle() {
+        if (pencereler.length >= MAX_PENCERE) return;
+        const p = document.createElement("div");
+        p.className = "pencere";
+        p.innerHTML = '<div class="pencere-baslik"><span>HACKLENDİN.EXE</span>' +
+          '<button class="pencere-x" type="button" aria-label="Kapat">✕</button></div>' +
+          '<div class="pencere-icerik">😃 HACKLENDİN 😃</div>';
+        document.body.appendChild(p);
+        pencereler.push({
+          el: p,
+          x: Math.random() * Math.max(1, innerWidth - 280),
+          y: Math.random() * Math.max(1, innerHeight - 150),
+          vx: (Math.random() * 3 + 2) * (Math.random() < .5 ? -1 : 1),
+          vy: (Math.random() * 3 + 2) * (Math.random() < .5 ? -1 : 1)
+        });
+        p.querySelector(".pencere-x").addEventListener("click", (e) => {
+          e.stopPropagation();
+          pencereEkle();
+          pencereEkle();
+        });
+        document.querySelector(".strobe").classList.add("acik");
+      }
+      pencereEkle();
+      pencereEkle();
+      pencereEkle();
+      (function pencereleriOynat() {
+        for (const p of pencereler) {
+          const w = p.el.offsetWidth, ht = p.el.offsetHeight;
+          p.x += p.vx; p.y += p.vy;
+          if (p.x <= 0) { p.x = 0; p.vx = Math.abs(p.vx); }
+          if (p.x + w >= innerWidth) { p.x = innerWidth - w; p.vx = -Math.abs(p.vx); }
+          if (p.y <= 0) { p.y = 0; p.vy = Math.abs(p.vy); }
+          if (p.y + ht >= innerHeight) { p.y = innerHeight - ht; p.vy = -Math.abs(p.vy); }
+          p.el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+        }
+        requestAnimationFrame(pencereleriOynat);
+      })();
+
+      // bir anlık beliren yazılar
+      const fisilti = document.getElementById("fisilti");
+      const sozler = ["ARKANA BAKMA", "SENİ GÖRÜYORUM", "KAÇAMAZSIN", "BURADAYIM", "TAHTA SENİ İZLİYOR", "ÇOK GEÇ"];
+      (function fisilda() {
+        fisilti.textContent = sozler[Math.random() * sozler.length | 0];
+        fisilti.style.left = (25 + Math.random() * 50) + "%";
+        fisilti.style.top = (15 + Math.random() * 70) + "%";
+        fisilti.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 20 - 10}deg)`;
+        fisilti.classList.add("gor");
+        setTimeout(() => fisilti.classList.remove("gor"), 110 + Math.random() * 120);
+        setTimeout(fisilda, 2500 + Math.random() * 4000);
+      })();
+    }
+
+    // ---------- Şaka modu: gerçek seken pop-up pencereler ----------
+    const GUNLUK_SAKALAR = [
+      "Bugünün Şakası: Bilgisayarımı denize indirdim. Artık yüzen pencere bile açılmıyor.",
+      "Bugünün Şakası: Sabah kahvama süt koydum, artık Java içiyorum.",
+      "Bugünün Şakası: Ekrana yapıştırılmış not: \"Kapanmayın, ben de kapanmıyorum.\"",
+      "Bugünün Şakası: 99 sorun vardı, sorun çıkaran pencere açtım, 100 oldu.",
+      "Bugünün Şakası: Şarjım %1'e düşünce bilgisayarı volta geçirdim, şimdi %101.",
+      "Bugünün Şakası: Wi-Fi şifresini değiştirdim, artık kimse bana \"ağ bağlantısı yok\" diyemiyor.",
+      "Bugünün Şakası: Klavyenin boşluk tuşuna basıldım, içim bomboş kaldı.",
+      "Bugünün Şakası: Ekranımı temizlerken sildim, artık karanlıkta kalıyorum.",
+      "Bugünün Şakası: Fare yuvasından kaçmış! Artık her şey klavyeden dönüyor.",
+      "Bugünün Şakası: Bilgisayarı susturmak için sessiz moda aldım, o beni susturdu."
+    ];
+    function gununSakasi() {
+      const d = new Date();
+      const indeks = (d.getFullYear() + d.getMonth() * 31 + d.getDate()) % GUNLUK_SAKALAR.length;
+      return GUNLUK_SAKALAR[indeks];
+    }
+
+    let sakaPencereleri = [];
+    let sakaTimerlari = [];
+    let sakaAcik = false;
+
+    function sakaPenceresiAc(sira) {
+      const p = window.open("", "saka" + sira + Date.now(), "width=400,height=300,left=100,top=100");
+      if (!p) return false;
+      const saka = gununSakasi();
+      p.document.write(
+        '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + "şaka" + (sira + 1) + '</title>' +
+        '<style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;' +
+        'background:' + (sira % 2 === 0 ? "#ffefd4" : "#e2f7ff") + ';font-family:Tahoma,Segoe UI,sans-serif;' +
+        'text-align:center;padding:14px;box-sizing:border-box;overflow:hidden}' +
+        'h1{margin:0;font-size:1.05rem;line-height:1.55;color:#1a1a2e}' +
+        '.baslik{position:absolute;top:0;left:0;right:0;padding:.35em;background:#0b7a39;color:#fff;' +
+        'font-weight:700;font-size:.8rem}</style></head><body>' +
+        '<div class="baslik">ŞAKA PENCERESİ ' + (sira + 1) + '/4</div>' +
+        '<h1>' + saka + '</h1></body></html>'
+      );
+      p.document.close();
+
+      const boyut = 400;
+      const yukseklik = 300;
+      let x = 120 + sira * 60;
+      let y = 100 + sira * 40;
+      let dx = sira % 2 === 0 ? 8 : -8;
+      let dy = sira < 2 ? 6 : -6;
+
+      const timer = setInterval(() => {
+        try {
+          if (p.closed) { clearInterval(timer); return; }
+          const maksX = Math.max(0, (screen.availWidth || 1280) - boyut);
+          const maksY = Math.max(0, (screen.availHeight || 800) - yukseklik);
+          x += dx; y += dy;
+          if (x <= 0 || x >= maksX) { dx = -dx; x = Math.max(0, Math.min(x, maksX)); }
+          if (y <= 0 || y >= maksY) { dy = -dy; y = Math.max(0, Math.min(y, maksY)); }
+          p.moveTo(x, y);
+        } catch (_) { clearInterval(timer); }
+      }, 30);
+
+      sakaTimerlari.push(timer);
+      sakaPencereleri.push(p);
+      return true;
+    }
+
+    function sakayiDurdur() {
+      for (const t of sakaTimerlari) clearInterval(t);
+      for (const p of sakaPencereleri) { try { if (!p.closed) p.close(); } catch (_) {} }
+      sakaTimerlari = [];
+      sakaPencereleri = [];
+      sakaAcik = false;
+      document.getElementById("saka-durdur").classList.add("gizli");
+    }
+
+    document.getElementById("saka-durdur").addEventListener("click", sakayiDurdur);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") sakayiDurdur();
+    });
+
+    function sakaBaslat() {
+      if (sakaAcik) return;
+      sakaAcik = true;
+      document.getElementById("saka-durdur").classList.remove("gizli");
+      let engellendi = false;
+      for (let sira = 0; sira < 4; sira++) {
+        if (!sakaPenceresiAc(sira)) engellendi = true;
+      }
+      if (engellendi) {
+        sakayiDurdur();
+        document.getElementById("saka-uyari").classList.remove("gizli");
+      }
+    }
+
+    document.getElementById("saka-uyari-tamam").addEventListener("click", () => {
+      document.getElementById("saka-uyari").classList.add("gizli");
+    });
+
+    // Menüdeki butona basınca hem virüs ekranı hem şaka başlar
+    document.getElementById("indir").addEventListener("click", sakaBaslat);
+
+    // Kodu gizle: sağ tık, uzun basma, seçme, sürükleme ve kaynak kısayolları kapalı
+    ["contextmenu", "selectstart", "dragstart", "copy"].forEach(o => document.addEventListener(o, e => e.preventDefault()));
+    document.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      if (k === "f12" || (e.ctrlKey && (k === "u" || k === "s")) || (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(k))) e.preventDefault();
+    });
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  </script>
+</body>
+</html>

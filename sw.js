@@ -1,0 +1,14 @@
+const ONBELLEK = "tahta-v2";
+const DOSYALAR = ["./", "index.html", "foto.jpeg", "manifest.webmanifest", "ikon/ikon-192.png", "ikon/ikon-512.png",
+  "ses1.webm", "ses2.webm", "ses3.webm", "ses4.webm", "ses5.webm", "ses6.webm", "ses7.webm", "ses8.webm"];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(ONBELLEK).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== ONBELLEK).map(n => caches.delete(n)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});
